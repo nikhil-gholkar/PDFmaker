@@ -13,6 +13,36 @@ const initialData: GPFFormData = {
   bankAccountNo: '', ifscCode: '',
 };
 
+const sampleData: GPFFormData = {
+  employeeName:      'Dhanaji Krishna Chougule',
+  designation:       'Saha Shikshak',
+  mobile:            '8495848624',
+  dateOfBirth:       '15-07-1972',
+  dateOfJoining:     '25-07-2005',
+  retirementDate:    '31-07-2030',
+  totalService:      '25',
+  basicSalary:       '62100',
+  panCard:           'AMMPC9024G',
+  aadhaar:           '8856 1127 7389',
+  employeeShalarth:  '04DEDDKCM7201',
+  schoolName:        'Ratnadeep High School & Junior College Ganganagar Kabnur',
+  schoolUdiseId:     '04260100165',
+  headmasterName:    'Shri. Ramesh Patil',
+  headmasterMobile:  '9876543210',
+  clerkName:         'Shri. Suresh Jadhav',
+  clerkMobile:       '9823456780',
+  gpfAccountNo:      'KPR/22358',
+  balanceInAccount:  '974265',
+  amountRequested:   '1000000',
+  advancePurpose:    'Gruhakarz Partaped',
+  totalInstallments: '60',
+  applicationDate:   '01-06-2024',
+  bankName:          'K.D.C.C. Kolhapur',
+  bankBranch:        'Ichalkaranji Main',
+  bankAccountNo:     '013011002000321',
+  ifscCode:          'IBKL0463KDC',
+};
+
 type FieldDef = { key: keyof GPFFormData; label: string; placeholder?: string; span?: boolean };
 
 const sections: { title: string; icon: string; fields: FieldDef[] }[] = [
@@ -74,9 +104,15 @@ export default function GPFForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showConfirm, setShowConfirm] = useState(false);
+  const [useSample, setUseSample] = useState(false);
 
   const handleChange = (key: keyof GPFFormData, value: string) =>
     setFormData(prev => ({ ...prev, [key]: value }));
+
+  const handleSampleToggle = (checked: boolean) => {
+    setUseSample(checked);
+    setFormData(checked ? sampleData : initialData);
+  };
 
   const handleDownload = async () => {
     setShowConfirm(false);
@@ -84,7 +120,7 @@ export default function GPFForm() {
     setError('');
     try {
       const pdfBytes = await generateGPFPdf(formData);
-      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const blob = new Blob([pdfBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -133,6 +169,19 @@ export default function GPFForm() {
           <div className="header-badge">Government of Maharashtra</div>
           <h1>GPF NR Format</h1>
           <p>General Provident Fund — Non-Refundable Advance Application</p>
+
+          {/* Sample data toggle */}
+          <label className="sample-toggle">
+            <input
+              type="checkbox"
+              checked={useSample}
+              onChange={e => handleSampleToggle(e.target.checked)}
+            />
+            <span className="sample-toggle-track">
+              <span className="sample-toggle-thumb" />
+            </span>
+            <span className="sample-toggle-label">Fill with sample data</span>
+          </label>
 
           {/* Progress bar */}
           <div className="progress-wrap">
